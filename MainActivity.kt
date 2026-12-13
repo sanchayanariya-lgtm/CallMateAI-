@@ -4,6 +4,9 @@ import android.app.role.RoleManager
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,8 +19,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
-    private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+    var screeningRoleHeld by mutableStateOf(false)
+        private set
+    private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        screeningRoleHeld = isScreeningEnabled()
+    }
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { MainScreen(this) } }
+    override fun onResume() {
+        super.onResume()
+        screeningRoleHeld = isScreeningEnabled()
+    }
+    fun isScreeningEnabled(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    }
+    fun openAppSettings() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    }
+    fun openDefaultAppsSettings() {
+        startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+    }
     fun enableScreening() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roles = getSystemService(RoleManager::class.java)
@@ -46,6 +67,8 @@ private fun MainScreen(activity: MainActivity) {
     var number by remember { mutableStateOf("") }
     var blocked by remember { mutableStateOf(prefs.getStringSet("blocked", emptySet())?.toList() ?: emptyList()) }
     var tab by remember { mutableIntStateOf(0) }
+    val deviceLabel = "${Build.MANUFACTURER} ${Build.MODEL}"
+    val androidLabel = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
 
     MaterialTheme(colorScheme = darkColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF70D6C2))) {
         Scaffold(
@@ -71,7 +94,27 @@ private fun MainScreen(activity: MainActivity) {
                             }
                         }
                     }
-                    item { Button(onClick = { activity.enableScreening() }, modifier = Modifier.fillMaxWidth()) { Text("Enable Android call screening") } }
+                    item {
+                        ElevatedCard {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Realme device diagnostics", style = MaterialTheme.typography.titleLarge)
+                                Text(deviceLabel)
+                                Text(androidLabel)
+                                Text("Build: ${Build.DISPLAY}", style = MaterialTheme.typography.bodySmall)
+                                Text(if (activity.screeningRoleHeld) "Call screening role: enabled" else "Call screening role: not enabled",
+                                    color = if (activity.screeningRoleHeld) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                                Button(onClick = { activity.enableScreening() }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(if (activity.screeningRoleHeld) "Check call screening role" else "Enable Android call screening")
+                                }
+                                OutlinedButton(onClick = { activity.openDefaultAppsSettings() }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Open default apps settings")
+                                }
+                                OutlinedButton(onClick = { activity.openAppSettings() }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Open CallMate app settings")
+                                }
+                            }
+                        }
+                    }
                     item { Text("Recent activity", style = MaterialTheme.typography.titleLarge) }
                     items(sampleCalls.take(2)) { CallCard(it) }
                 }

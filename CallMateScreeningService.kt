@@ -5,6 +5,12 @@ import android.telecom.CallScreeningService
 
 class CallMateScreeningService : CallScreeningService() {
     override fun onScreenCall(details: Call.Details) {
+        // This service is intended to screen incoming calls only.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
+            details.callDirection != Call.Details.DIRECTION_INCOMING) {
+            respondToCall(details, CallResponse.Builder().build())
+            return
+        }
         val number = details.handle?.schemeSpecificPart.orEmpty()
         val prefs = getSharedPreferences("callmate", MODE_PRIVATE)
         val enabled = prefs.getBoolean("spam", true)

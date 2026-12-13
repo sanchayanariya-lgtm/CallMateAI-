@@ -1,0 +1,26 @@
+CALLMATE AI - GITHUB UPLOAD INSTRUCTIONS
+
+IMPORTANT: This ZIP is arranged so that after extracting it, the FIRST visible items are:
+  .github (folder)
+  app (folder)
+  backend (folder)
+  build.gradle.kts
+  settings.gradle.kts
+  gradle.properties
+  README.md
+
+Do NOT upload the outer ZIP file to GitHub.
+Do NOT upload a parent folder named CallMateAI.
+Upload the CONTENTS of the extracted folder directly into the ROOT of your GitHub repository.
+
+On GitHub, the root must show build.gradle.kts and settings.gradle.kts beside the app folder.
+The file app/build.gradle.kts is a different file and must remain inside app/.
+The hidden .github/workflows/android-apk.yml file is required for the Actions workflow.
+
+If older incorrect files already exist in the repository, replace the matching files. In particular:
+- Root build.gradle.kts must contain Android/Kotlin plugin versions (see its contents).
+- app/build.gradle.kts must remain inside app/ and must NOT contain plugin versions.
+- .github/workflows/android-apk.yml must be at exactly that path.
+
+Then open GitHub Actions and run "Build CallMate AI APK".
+This ZIP contains source code and a build workflow, not a prebuilt APK. The build has not been compiled or device-tested in this environment.
