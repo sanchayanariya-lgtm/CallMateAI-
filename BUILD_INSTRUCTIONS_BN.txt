@@ -1,0 +1,21 @@
+CALLMATE AI - UPDATED GITHUB BUILD PACKAGE
+
+IMPORTANT: Upload the CONTENTS of the inner CallMateAI folder to the ROOT of your GitHub repository.
+Do not upload the outer CallMateAI folder as an extra nested folder.
+
+The repository root must directly contain:
+- settings.gradle.kts
+- build.gradle.kts
+- gradle.properties
+- app/ (folder)
+- backend/ (folder)
+- .github/workflows/android-apk.yml
+
+On Android file managers, .github may be hidden. If it is not visible, enable Show hidden files.
+
+Then open GitHub repository > Actions > Build CallMate AI APK > Run workflow.
+When successful, open the workflow run and download the CallMateAI-debug-apk artifact.
+Extract the downloaded artifact ZIP to get app-debug.apk.
+
+This is source code plus a GitHub build workflow, NOT an already-built APK. The APK has not been compiled or device-tested in this package.
+The current app is a starter; real-time AI conversations on normal SIM calls require a separate supported telephony/call-forwarding integration.
